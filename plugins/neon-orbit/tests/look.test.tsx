@@ -21,7 +21,7 @@ test('the session start sets a dark look with the scene and no blur', async ($, 
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
 
-  expect(look?.backdrop).toEqual({ scene: 'neon-orbit', glass: { blur: 0, tint: '#050406', opacity: 0.35 } })
+  expect(look?.backdrop).toEqual({ scene: 'neon-orbit', glass: { blur: 0, tint: '#040508', opacity: 0.35 } })
   expect(look?.colors?.inputs.dark).toBeDefined()
   expect(look?.colors?.inputs.light).toBeUndefined()
 })

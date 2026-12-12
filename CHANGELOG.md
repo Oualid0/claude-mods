@@ -2,7 +2,16 @@
 
 All notable changes to the mods in this repository. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). `usage-ring` is at 2.3.0,
-`agent-board` at 2.1.0, `neon-orbit` at 1.0.0; earlier entries name the plugin version they belong to.
+`agent-board` at 2.1.0, `neon-orbit` at 1.1.0; earlier entries name the plugin version they belong to.
+
+## neon-orbit 1.1.0 - 2026-12-12
+
+### Changed
+
+- Turquoise and purple instead of Claude orange: the accent is turquoise (`#14d3dc`), `pro`
+  purple (`#a35cff`), the surfaces a cool near-black. In the scene the sun and the inner planet
+  are turquoise, the middle one blue, the outer one purple, and the orbits, the sun's ring and
+  its glow fade from turquoise to purple.
 
 ## neon-orbit 1.0.0 - 2026-12-12
 
