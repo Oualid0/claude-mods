@@ -2,7 +2,15 @@
 
 All notable changes to the mods in this repository. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). `usage-ring` is at 2.3.0,
-`agent-board` at 2.1.0; earlier entries name the plugin version they belong to.
+`agent-board` at 2.1.0, `neon-orbit` at 1.0.0; earlier entries name the plugin version they belong to.
+
+## neon-orbit 1.0.0 - 2026-12-12
+
+### Added
+
+- New mod: a dark look for the Claude desktop app. Near-black surfaces with Claude orange and an
+  animated backdrop in the top right corner, a neon sun with three planets that trail softly
+  along tilted orbits. The scene is tinted behind the chat, not blurred.
 
 ## agent-board 2.1.0 - 2026-11-04
 

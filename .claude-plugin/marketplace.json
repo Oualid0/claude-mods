@@ -1,7 +1,9 @@
 {
   "name": "claude-mods",
-  "description": "Mods for the Claude Code terminal: a usage band and a subagent row above the prompt",
-  "owner": { "name": "Oualid0" },
+  "description": "Mods for Claude Code: a usage band and a subagent row above the prompt, and a dark animated look for the desktop app",
+  "owner": {
+    "name": "Oualid0"
+  },
   "plugins": [
     {
       "name": "usage-ring",
@@ -12,6 +14,11 @@
       "name": "agent-board",
       "source": "./plugins/agent-board",
       "description": "A row above the prompt for the subagents Claude starts: running and done per model, a token bar, and a working pixel crew"
+    },
+    {
+      "name": "neon-orbit",
+      "source": "./plugins/neon-orbit",
+      "description": "A dark look for the Claude desktop app: a small neon solar system with soft trails in Claude orange"
     }
   ]
 }

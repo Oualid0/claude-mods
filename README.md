@@ -1,7 +1,8 @@
 # claude-mods
 
-Mods for the Claude Code terminal: a band above the prompt that shows your limits, this chat's
-usage and the prompt cache, plus a row for the subagents Claude starts.
+Mods for Claude Code: a band above the prompt that shows your limits, this chat's usage and the
+prompt cache, a row for the subagents Claude starts, and a dark animated look for the Claude
+desktop app.
 
 ## Quick install
 
@@ -13,8 +14,9 @@ add the repo as a plugin marketplace and install usage-ring. Then ask me whether
 I also want agent-board (a row above the prompt that shows the subagents Claude
 starts) and install it only if I say yes. If I do, ask whether I want to set
 subagent limits (maxHaiku, maxSonnet, maxOpus); recommend leaving them unset if
-I don't know my limits, and set only the numbers I give you. Finally tell me to
-run /reload-plugins.
+I don't know my limits, and set only the numbers I give you. Then ask whether I
+also want neon-orbit (a dark animated look for the Claude desktop app) and install
+it only if I say yes. Finally tell me to run /reload-plugins.
 ```
 
 ## Manual install
@@ -23,6 +25,7 @@ run /reload-plugins.
 claude plugin marketplace add Oualid0/claude-mods
 claude plugin install usage-ring@claude-mods
 claude plugin install agent-board@claude-mods
+claude plugin install neon-orbit@claude-mods
 ```
 
 Then run `/reload-plugins` in Claude Code, or start a new session. From a local clone,
@@ -35,7 +38,7 @@ update installed plugins.
 
 Auto-update is off by default. Update by hand with `/plugin marketplace update claude-mods`
 in a session, or `claude plugin update usage-ring@claude-mods` and
-`claude plugin update agent-board@claude-mods` in the shell. You can also turn on
+`claude plugin update agent-board@claude-mods` (and so on for each plugin) in the shell. You can also turn on
 **Enable auto-update** for the marketplace under **Marketplaces** in `/plugin`.
 
 ## Mods
@@ -44,6 +47,7 @@ in a session, or `claude plugin update usage-ring@claude-mods` and
 |---|---|
 | `usage-ring` | One frame right above the prompt with up to three groups, separated by a dimmed ` │ `: `limits` (Week, Session), `chat` (Context, Cache, Todos) and, only with `showTokens`, `tokens` (the chat's token count and rate). A pixel Claude stands beside the frame, hammering while a turn runs and sleeping otherwise (fast animation while it hammers, one slow step a second while it sleeps). Options add the tokens group (`showTokens`), the group titles (`titles`), the model in grey next to the pixel Claude, e.g. `Opus 5.5 (mid)` (`showModel`; effort `low`, `mid`, `high`, `xhigh` or `max`, known from the first request on), and always-short labels (`compact`). |
 | `agent-board` | A row right above the usage-ring band, shown once a subagent has started in this chat: one chip with an entry per model family (`Haiku`, `Sonnet`, `Opus`; `Other` only once used), a bar of how the tokens split, and a pixel crew beside it, one hard-hatted worker each for Haiku, Sonnet and Opus (`Other` has none) that works while the family has a subagent running and sleeps otherwise. A worker whose running subagents have all produced no tokens for 5 minutes looks at a clock and taps its foot (waiting). Five minutes after the last subagent ended the row hides, and it comes back with the next one, counts kept. For the single subagents, use Claude Code's own agent list below the prompt. |
+| `neon-orbit` | A dark look for the Claude desktop app (the terminal and editors draw no looks). Near-black surfaces with Claude orange, and behind the chat, in the top right corner, a small flat solar system: a neon ring for a sun and three planets on tilted orbits, each with a short, soft trail (40 s to 110 s a round). The scene is not blurred behind the chat, only tinted. It switches the app to dark mode while it is installed; uninstall it to get the app's own look back. |
 
 `session-board` was removed in 2.0 and is no longer part of this marketplace. If you installed it earlier, remove it with `claude plugin uninstall session-board@claude-mods`.
 
@@ -179,8 +183,12 @@ echo '{"maxHaiku":"4","maxSonnet":"2","maxOpus":"1","hideAfter":"5","titles":"fa
   plugin folder, so a changed plugin runs all of its tests. A tag or a new branch without
   `origin/main` checks every plugin. Without `claude` on the PATH the push stops, and
   `git push --no-verify` skips the hook.
-- Both mods draw above the prompt; each render hook calls `next(e)` and keeps what is beneath
-  (`agent-board`'s row on top, `usage-ring`'s band next to the prompt).
+- `usage-ring` and `agent-board` draw above the prompt; each render hook calls `next(e)` and
+  keeps what is beneath (`agent-board`'s row on top, `usage-ring`'s band next to the prompt).
+- `neon-orbit` sets its look with `$.theme.set` at session start and draws the scene in a
+  `Backdrop` render hook. The scene is one SVG string in `hooks/scene.ts`; `hooks/make-colors.js`
+  is the palette helper from Claude Code's mod docs, copied unchanged (copy it again when the
+  build updates).
 
 ## License
 
