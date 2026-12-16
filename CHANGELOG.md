@@ -2,7 +2,15 @@
 
 All notable changes to the mods in this repository. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). `usage-ring` is at 2.3.0,
-`agent-board` at 2.1.0, `neon-orbit` at 1.1.0; earlier entries name the plugin version they belong to.
+`agent-board` at 2.1.0, `neon-orbit` at 1.1.1; earlier entries name the plugin version they belong to.
+
+## neon-orbit 1.1.1 - 2026-12-16
+
+### Fixed
+
+- No more "no attached desktop or mobile client draws themes yet" message in the terminal.
+  Messages about the look only show where the desktop or mobile app is attached; the look is
+  still set everywhere, so an app that attaches later draws it.
 
 ## neon-orbit 1.1.0 - 2026-12-12
 

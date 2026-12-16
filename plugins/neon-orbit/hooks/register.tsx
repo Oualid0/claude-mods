@@ -30,14 +30,17 @@ const LOOK: ThemeSetArgs = {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    // The theme is set on every surface, so an app that attaches later draws it. The terminal and
+    // editors never draw one: messages about it only show where an app is attached.
+    const inApp = (await $.session.surfaces()).some(s => s === 'desktop' || s === 'mobile')
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
 
-    if (unpainted !== undefined) {
+    if (inApp && unpainted !== undefined) {
       $.ui.toast(unpainted)
     }
     const set = await $.theme.set(LOOK)
 
-    if (!set.isDrawn) {
+    if (inApp && !set.isDrawn) {
       $.ui.status(set.reason)
     }
 
