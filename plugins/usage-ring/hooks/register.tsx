@@ -68,12 +68,33 @@ async function configDir($: EngineInterface): Promise<string | undefined> {
   return home ? `${home}/.claude` : undefined
 }
 
+/**
+ * The signed-in account's UUID, for stamping the snapshot and guarding its seed.
+ * The session's identity names it; when privacy denies a user-tier mod, the
+ * host's `CLAUDE_CODE_ACCOUNT_UUID` stands in. Undefined when neither knows it.
+ */
+async function accountUuid($: EngineInterface): Promise<string | undefined> {
+  try {
+    const identity = (await $.session.identity()) as { accountId?: unknown } | undefined
+    if (typeof identity?.accountId === 'string' && identity.accountId.length > 0) return identity.accountId
+  } catch {
+    // Denied or unknown: try the host's variable.
+  }
+  try {
+    const value = await $.env.get('CLAUDE_CODE_ACCOUNT_UUID')
+    return value && value.length > 0 ? value : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Seeds the session and weekly figures from the last snapshot on disk. */
 async function seedFromSnapshot($: EngineInterface): Promise<void> {
   try {
     const dir = await configDir($)
     if (!dir) return
-    const seed = fromSnapshot(JSON.parse(await $.fs.read(`${dir}/${LIMITS_FILE}`)), await $.clock.now())
+    const raw: unknown = JSON.parse(await $.fs.read(`${dir}/${LIMITS_FILE}`))
+    const seed = fromSnapshot(raw, await $.clock.now(), await accountUuid($))
     await update($, usage, u => ({
       ...u,
       sessionUsed: u.sessionUsed ?? seed.sessionUsed,
@@ -224,7 +245,7 @@ export const register: Register = (on, options) => {
     await update($, usage, u => usageFrom(e.rateLimits, percent, u))
     if (writesLimits) {
       try {
-        const written = snapshot(e.rateLimits, await $.clock.now(), await $.session.model())
+        const written = snapshot(e.rateLimits, await $.clock.now(), await $.session.model(), await accountUuid($))
         const dir = await configDir($)
         if (written && dir) await $.fs.write(`${dir}/${LIMITS_FILE}`, JSON.stringify(written))
       } catch {

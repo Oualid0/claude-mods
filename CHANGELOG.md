@@ -1,8 +1,22 @@
 # Changelog
 
 All notable changes to the mods in this repository. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). `usage-ring` is at 2.3.0,
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). `usage-ring` is at 2.4.0,
 `agent-board` at 2.1.0, `neon-orbit` at 1.1.1; earlier entries name the plugin version they belong to.
+
+## usage-ring 2.4.0 - 2026-12-19
+
+### Added
+
+- `usage-limits.json` names the signed-in account in `accountUuid` (from the session
+  identity, else the host's `CLAUDE_CODE_ACCOUNT_UUID`; left out when unknown).
+
+### Fixed
+
+- A snapshot stamped with another account no longer seeds the rings on a session start; one
+  stamped while the current account is unknown does not seed either. A snapshot without an
+  account UUID still seeds as before. Two Claude logins sharing a config directory therefore
+  keep their limits apart.
 
 ## neon-orbit 1.1.1 - 2026-12-16
 

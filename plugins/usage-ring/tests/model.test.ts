@@ -235,6 +235,10 @@ test('snapshot holds both windows, their reset and the model', () => {
     model: 'claude-opus-5-5',
   })
   expect(snapshot([], NOW, 'x')).toBeNull()
+  // The account UUID rides along only when known.
+  const stamped = snapshot([{ kind: 'five_hour', percentUsed: 3 }], NOW, 'claude-opus-5-5', 'acc-1')
+  expect(stamped).toMatchObject({ accountUuid: 'acc-1' })
+  expect(snapshot([{ kind: 'five_hour', percentUsed: 3 }], NOW, 'claude-opus-5-5', undefined)).not.toHaveProperty('accountUuid')
 })
 
 test('ring pixels: empty ring is only the dim track, full ring is opaque at 12 o\'clock, the center stays clear', () => {
@@ -454,6 +458,25 @@ test('the limits file seeds the rings: types are checked and a window that alrea
   expect(fromSnapshot({ session: { usedPercent: '48' }, week: { usedPercent: Number.NaN } }, NOW)).toEqual(none)
   expect(fromSnapshot({ session: { usedPercent: 48, resetsAt: 12 }, week: { usedPercent: 3, resetsAt: 'soon' } }, NOW)).toEqual(none)
   for (const raw of [null, 'x', 7, [], undefined]) expect(fromSnapshot(raw, NOW)).toEqual(none)
+})
+
+test('a snapshot that names an account only seeds the same account', () => {
+  const file = {
+    accountUuid: 'acc-1',
+    session: { usedPercent: 48, resetsAt: '2026-10-03T15:00:00Z', status: null },
+    week: { usedPercent: 23, resetsAt: '2026-10-08T00:00:00Z', status: null },
+  }
+  expect(fromSnapshot(file, NOW, 'acc-1')).toEqual({ sessionUsed: 48, sessionResetsAt: '2026-10-03T15:00:00Z', weekUsed: 23, weekResetsAt: '2026-10-08T00:00:00Z' })
+  const none = { sessionUsed: undefined, sessionResetsAt: undefined, weekUsed: undefined, weekResetsAt: undefined }
+  // Another account, or an unknown current account, seeds nothing.
+  expect(fromSnapshot(file, NOW, 'acc-2')).toEqual(none)
+  expect(fromSnapshot(file, NOW)).toEqual(none)
+  expect(fromSnapshot(file, NOW, '')).toEqual(none)
+  // A snapshot without an account UUID stays the old folder-matched seed.
+  expect(fromSnapshot({ ...file, accountUuid: undefined }, NOW)).toMatchObject({ weekUsed: 23 })
+  // An empty or non-string account UUID is ignored like a missing one.
+  expect(fromSnapshot({ ...file, accountUuid: '' }, NOW)).toMatchObject({ weekUsed: 23 })
+  expect(fromSnapshot({ ...file, accountUuid: 42 }, NOW)).toMatchObject({ weekUsed: 23 })
 })
 
 test('a value of 0 is flagged for the zero color, from 1 on it is not: week, session, context and todos', () => {

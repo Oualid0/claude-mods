@@ -1,6 +1,6 @@
 {
   "name": "usage-ring",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "A band above the prompt for your limits, this chat's context, prompt cache and todos, and its token total and rate",
   "author": {
     "name": "Oualid0"
@@ -10,7 +10,7 @@
     "limitsFile": {
       "type": "boolean",
       "title": "Write usage-limits.json",
-      "description": "Keep the session and weekly limits in $CLAUDE_CONFIG_DIR/usage-limits.json (default ~/.claude) for other tools to read, and seed the rings from it when a session starts.",
+      "description": "Keep the session and weekly limits in $CLAUDE_CONFIG_DIR/usage-limits.json (default ~/.claude) for other tools to read, stamped with the signed-in account's UUID, and seed the rings from it when a session starts (only for the same account).",
       "default": false
     },
     "showModel": {

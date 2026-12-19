@@ -132,7 +132,7 @@ Values, the rings' filled arcs and the sleeping z's use a lighter "hot" tone of 
 
 | Option | Meaning |
 |---|---|
-| `limitsFile` | Write the session and weekly limits to `$CLAUDE_CONFIG_DIR/usage-limits.json` (default `~/.claude`) for other tools to read. It also seeds the rings from that file when a session starts and the engine has no reading yet; a window whose reset time has passed is skipped. |
+| `limitsFile` | Write the session and weekly limits to `$CLAUDE_CONFIG_DIR/usage-limits.json` (default `~/.claude`) for other tools to read, stamped with the signed-in account's UUID (`accountUuid`, from the session identity or `CLAUDE_CODE_ACCOUNT_UUID`). It also seeds the rings from that file when a session starts and the engine has no reading yet; a window whose reset time has passed is skipped, and a snapshot that names an account only seeds that same account (never another one, and not when the current account is unknown). |
 | `showModel` | Show the model and its effort in grey next to the pixel Claude, e.g. `Opus 5.5 (mid)`. |
 | `showTokens` | Show the `tokens` group: all tokens this chat used and the rate of the last minute (`Tokens 39.5M  6k tok/s`). Without it the group, its entry and its title are not shown. |
 | `titles` | Start each group with its title: `limits`, `chat` and (with `showTokens`) `tokens`. |

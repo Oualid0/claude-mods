@@ -475,6 +475,85 @@ test('a session start seeds the rings from the limits file, leaving out a window
   expect(await ui.find({ text: '48%' })).toBeUndefined()
 })
 
+test('the limits file names the signed-in account, from the session identity or the host variable', { options: { limitsFile: true } }, async ($, on) => {
+  below(on)
+  const written: string[] = []
+  let env: Record<string, string> = { CLAUDE_CONFIG_DIR: '/cfg' }
+  let identity: { kind?: string; accountId?: string; deny?: string } = { kind: 'claude.ai', accountId: 'id-account' }
+  let throws = false
+  on('fs.write', ($, e) => {
+    written.push(e.text)
+    return { value: undefined }
+  })
+  on('env.get', ($, e) => ({ value: env[e.name] }))
+  on('session.identity', () => {
+    if (throws) throw new Error('denied')
+    return { value: identity } as never
+  })
+  on('session.model', () => ({ value: 'claude-opus-5-5' }))
+  on('clock.now', () => ({ value: 0 }))
+  on('session.measure', ($, e) => ({ changed: e.changed }))
+  const measure = () =>
+    $.session.measure({
+      context: { window: 200000, tokens: 1, percent: 1 },
+      rateLimits: [{ kind: 'five_hour', percentUsed: 1 }],
+      changed: ['rateLimits'],
+    } as never)
+
+  // The session identity names the account first.
+  await measure()
+  expect(JSON.parse(written[0]!).accountUuid).toBe('id-account')
+  // Privacy denies it: the host's variable stands in.
+  identity = { deny: 'privacy' }
+  env = { CLAUDE_CONFIG_DIR: '/cfg', CLAUDE_CODE_ACCOUNT_UUID: 'env-account' }
+  await measure()
+  expect(JSON.parse(written[1]!).accountUuid).toBe('env-account')
+  // A failing identity call falls back the same way.
+  throws = true
+  await measure()
+  expect(JSON.parse(written[2]!).accountUuid).toBe('env-account')
+  // Neither knows the account: no accountUuid is written.
+  env = { CLAUDE_CONFIG_DIR: '/cfg' }
+  await measure()
+  expect(JSON.parse(written[3]!)).not.toHaveProperty('accountUuid')
+})
+
+/** Starts a session with no limit reading and seeds from a snapshot file. */
+async function seedFrom($: Parameters<Parameters<typeof test>[1]>[0], on: On, file: unknown, identity: unknown, env: Record<string, string> = {}) {
+  below(on)
+  mock.clock(on, { now: Date.parse('2026-10-03T13:00:00Z') })
+  on('env.get', ($, e) => ({ value: e.name === 'CLAUDE_CONFIG_DIR' ? '/cfg' : env[e.name] }))
+  on('session.identity', () => ({ value: identity } as never))
+  on('fs.read', ($, e) => ({ value: JSON.stringify(file) }))
+  on('session.start', ($, e) => ({ cwd: e.cwd }))
+  on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200000 }, rateLimits: [] } }))
+  on('session.model', () => ({ value: 'claude-opus-5-5' }))
+  on('tool.list', () => ({ value: [] as never }))
+  await start($)
+  return $.ui.mount(BAND)
+}
+
+const STAMPED_SNAPSHOT = {
+  accountUuid: 'acc-1',
+  session: null,
+  week: { usedPercent: 23, resetsAt: '2026-10-08T00:00:00Z', status: null },
+}
+
+test('a snapshot stamped with the same account seeds the rings', { options: { limitsFile: true } }, async ($, on) => {
+  const ui = await seedFrom($, on, STAMPED_SNAPSHOT, { kind: 'claude.ai', accountId: 'acc-1' })
+  expect(await ui.find({ text: '23%' })).toBeDefined()
+})
+
+test('a snapshot stamped with another account does not seed the rings', { options: { limitsFile: true } }, async ($, on) => {
+  const ui = await seedFrom($, on, STAMPED_SNAPSHOT, { kind: 'claude.ai', accountId: 'acc-2' })
+  expect(await ui.find({ text: '23%' })).toBeUndefined()
+})
+
+test('a stamped snapshot does not seed when the current account is unknown', { options: { limitsFile: true } }, async ($, on) => {
+  const ui = await seedFrom($, on, STAMPED_SNAPSHOT, { deny: 'privacy' })
+  expect(await ui.find({ text: '23%' })).toBeUndefined()
+})
+
 test('a ring figure outside 0..100 is held to it and one that is not a number leaves the ring out', async ($, on) => {
   below(on)
   mock.clock(on, { now: 0 })

@@ -435,11 +435,23 @@ export function fromTodoWrite(list: readonly { status: string }[]): Todos {
 /**
  * The figures to seed the rings from a `usage-limits.json` read off the disk.
  * Only a window with a finite `usedPercent` counts, and one whose reset time
- * has already passed is stale; anything of another type is ignored.
+ * has already passed is stale; anything of another type is ignored. A snapshot
+ * that names an account only seeds the same account: another account's file,
+ * or one read where the current account is unknown, seeds nothing.
  */
-export function fromSnapshot(raw: unknown, now: number): Pick<Usage, 'sessionUsed' | 'sessionResetsAt' | 'weekUsed' | 'weekResetsAt'> {
+export function fromSnapshot(
+  raw: unknown,
+  now: number,
+  accountUuid?: string,
+): Pick<Usage, 'sessionUsed' | 'sessionResetsAt' | 'weekUsed' | 'weekResetsAt'> {
+  const none = { sessionUsed: undefined, sessionResetsAt: undefined, weekUsed: undefined, weekResetsAt: undefined }
   const object = (v: unknown): Record<string, unknown> | undefined =>
     typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : undefined
+  const file = object(raw)
+  const savedAccount = typeof file?.accountUuid === 'string' && file.accountUuid.length > 0 ? file.accountUuid : undefined
+  if (savedAccount !== undefined && (accountUuid === undefined || accountUuid.length === 0 || savedAccount !== accountUuid)) {
+    return none
+  }
   const window = (v: unknown): { used: number; resetsAt?: string } | undefined => {
     const w = object(v)
     if (!w || typeof w.usedPercent !== 'number' || !Number.isFinite(w.usedPercent)) return undefined
@@ -447,7 +459,6 @@ export function fromSnapshot(raw: unknown, now: number): Pick<Usage, 'sessionUse
     if (typeof w.resetsAt !== 'string' || hasReset(w.resetsAt, now) || !Number.isFinite(Date.parse(w.resetsAt))) return undefined
     return { used: w.usedPercent, resetsAt: w.resetsAt }
   }
-  const file = object(raw)
   const session = window(file?.session)
   const week = window(file?.week)
   return { sessionUsed: session?.used, sessionResetsAt: session?.resetsAt, weekUsed: week?.used, weekResetsAt: week?.resetsAt }
@@ -460,6 +471,8 @@ export type Snapshot = {
   week: Window | null
   updatedAt: string
   model: string
+  /** The signed-in account's UUID, when the engine or the host names it. */
+  accountUuid?: string
 }
 
 /**
@@ -471,6 +484,7 @@ export function snapshot(
   rateLimits: readonly RateLimit[],
   now: number,
   model: string,
+  accountUuid?: string,
 ): Snapshot | null {
   const window = (kind: string): Window | null => {
     const w = rateLimits.find(r => r.kind === kind)
@@ -479,5 +493,7 @@ export function snapshot(
   const session = window('five_hour')
   const week = window('seven_day')
   if (!session && !week) return null
-  return { session, week, updatedAt: new Date(now).toISOString(), model }
+  const written: Snapshot = { session, week, updatedAt: new Date(now).toISOString(), model }
+  if (accountUuid) written.accountUuid = accountUuid
+  return written
 }
